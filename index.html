@@ -18,15 +18,19 @@
     font-family:'Segoe UI',system-ui,-apple-system,sans-serif;}
   h1,.brand{font-family:'Georgia','Times New Roman',serif;}
 
-  header{background:var(--green);color:var(--paper);padding:22px 20px 26px;
+  header{background:var(--green);color:var(--paper);padding:18px 20px 26px;
     position:relative;overflow:hidden;}
   header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:14px;
     background:repeating-linear-gradient(90deg,var(--mustard) 0 28px,var(--tomato) 28px 56px);}
-  .brand{font-size:1.6rem;margin:0 0 4px;letter-spacing:.3px;}
-  .logo-wrap{display:inline-block;background:#225e0600;padding:10px 20px;
-  border-radius:14px;margin-bottom:8px;max-width:100%;}
-.logo{width:340px;height:auto;display:block;max-width:100%;}
   header p{margin:0;opacity:.85;max-width:46ch;line-height:1.5;font-size:.95rem;}
+
+  .head-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+  .btn-menu{flex-shrink:0;background:rgba(255,255,255,.16);border:none;color:var(--paper);
+    font-size:1.4rem;width:44px;height:44px;border-radius:10px;cursor:pointer;line-height:1;}
+  .btn-menu:active{background:rgba(255,255,255,.3);}
+  .logo-wrap{display:inline-block;min-width:0;background:#fff;padding:10px 20px;
+    border-radius:14px;max-width:100%;}
+  .logo{width:280px;max-width:100%;height:auto;display:block;}
 
   main{max-width:640px;margin:0 auto;padding:28px 18px 60px;}
   main h2{font-size:1rem;color:var(--green-dark);margin:0 0 16px;}
@@ -41,6 +45,29 @@
     font-size:1.4rem;}
   .cat-card .name{font-weight:700;font-size:.95rem;color:var(--green-dark);}
 
+  /* Menu samping (hamburger) */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;
+    transition:opacity .2s;z-index:50;}
+  .overlay.open{opacity:1;pointer-events:auto;}
+  .drawer{position:fixed;top:0;bottom:0;left:0;width:290px;max-width:85vw;background:var(--paper);
+    transform:translateX(-100%);transition:transform .25s ease;z-index:60;overflow-y:auto;
+    padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));box-shadow:2px 0 16px rgba(0,0,0,.2);}
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;background:var(--green);
+    color:var(--paper);padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px;}
+  .drawer-head b{font-family:Georgia,serif;font-size:1.1rem;}
+  .btn-tutup{background:none;border:none;color:var(--paper);font-size:1.4rem;cursor:pointer;line-height:1;}
+  .drawer-judul{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:#6a7a68;padding:16px 18px 6px;}
+  .drawer a{display:flex;align-items:center;gap:12px;padding:11px 18px;text-decoration:none;
+    color:var(--ink);font-size:.95rem;border-bottom:1px solid var(--line);}
+  .drawer a:active{background:#fff;}
+  .drawer a.aktif{background:#fff;font-weight:700;color:var(--green-dark);border-left:4px solid var(--mustard);padding-left:14px;}
+  .drawer .ico{width:34px;height:34px;border-radius:9px;background:var(--mustard);flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+  .drawer .ico.netral{background:#fff;border:1.5px solid var(--line);}
+  .drawer .kosong{padding:10px 18px;font-size:.85rem;color:#8a8a8a;}
+
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){ --paper:#F2EEE1; }
   }
@@ -49,11 +76,27 @@
 <body>
 
 <header>
-  <div class="logo-wrap">
-    <img src="images/logo-06.png" alt="Swalayan Masithah" class="logo">
+  <div class="head-row">
+    <button class="btn-menu" id="btnMenu" type="button" aria-label="Buka menu kategori" aria-expanded="false">☰</button>
+    <div class="logo-wrap">
+      <img src="images/logo-06.png" alt="Swalayan Masithah" class="logo">
+    </div>
   </div>
   <p>Pilih kategori untuk lihat produk dan pesan langsung lewat WhatsApp.</p>
 </header>
+
+<div class="overlay" id="overlay"></div>
+<nav class="drawer" id="drawer" aria-label="Menu kategori">
+  <div class="drawer-head">
+    <b>Menu</b>
+    <button class="btn-tutup" id="btnTutup" type="button" aria-label="Tutup menu">✕</button>
+  </div>
+  <a href="index.html" class="aktif"><span class="ico netral">🏠</span>Beranda</a>
+  <div class="drawer-judul">Kategori</div>
+  <div id="menuKategori"><p class="kosong">Memuat...</p></div>
+  <div class="drawer-judul">Belanja</div>
+  <a href="keranjang.html"><span class="ico netral">🛒</span>Keranjang</a>
+</nav>
 
 <main>
   <h2>Kategori Produk</h2>
@@ -76,23 +119,66 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
+  function esc(s){
+    return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  // ---------- MENU HAMBURGER ----------
+  const drawer = document.getElementById("drawer");
+  const overlay = document.getElementById("overlay");
+  const btnMenu = document.getElementById("btnMenu");
+
+  function bukaMenu(){
+    drawer.classList.add("open");
+    overlay.classList.add("open");
+    btnMenu.setAttribute("aria-expanded", "true");
+  }
+  function tutupMenu(){
+    drawer.classList.remove("open");
+    overlay.classList.remove("open");
+    btnMenu.setAttribute("aria-expanded", "false");
+  }
+  btnMenu.addEventListener("click", bukaMenu);
+  document.getElementById("btnTutup").addEventListener("click", tutupMenu);
+  overlay.addEventListener("click", tutupMenu);
+  document.addEventListener("keydown", e => { if(e.key === "Escape") tutupMenu(); });
+
+  // ---------- KATEGORI ----------
   async function loadKategori(){
     const el = document.getElementById("daftarKategori");
+    const menu = document.getElementById("menuKategori");
     const snapshot = await getDocs(collection(db, "kategori"));
+
+    const list = [];
+    snapshot.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
+    list.sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
+
     el.innerHTML = "";
-    if(snapshot.empty){
+    menu.innerHTML = "";
+
+    if(list.length === 0){
       el.innerHTML = `<p style="grid-column:1/-1;color:#8a8a8a;">Belum ada kategori. Tambahkan lewat halaman admin.</p>`;
+      menu.innerHTML = `<p class="kosong">Belum ada kategori.</p>`;
       return;
     }
-    snapshot.forEach(docSnap=>{
-      const data = docSnap.data();
+
+    list.forEach(k=>{
+      const href = "kategori.html?kategori=" + encodeURIComponent(k.id);
+
+      // Kartu di halaman utama
       const a = document.createElement("a");
       a.className = "cat-card";
-      a.href = "kategori.html?kategori=" + docSnap.id;
+      a.href = href;
       a.innerHTML = `
-        <div class="icon">${data.icon || "🛒"}</div>
-        <div class="name">${data.nama}</div>`;
+        <div class="icon">${esc(k.icon || "🛒")}</div>
+        <div class="name">${esc(k.nama)}</div>`;
       el.appendChild(a);
+
+      // Item di menu samping
+      const m = document.createElement("a");
+      m.href = href;
+      m.innerHTML = `<span class="ico">${esc(k.icon || "🛒")}</span>${esc(k.nama)}`;
+      menu.appendChild(m);
     });
   }
 

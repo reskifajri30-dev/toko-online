@@ -18,12 +18,16 @@
     font-family:'Segoe UI',system-ui,-apple-system,sans-serif;}
   h1,h2,.brand{font-family:'Georgia','Times New Roman',serif;}
 
-  header{background:var(--green);color:var(--paper);padding:18px 20px 22px;
+  header{background:var(--green);color:var(--paper);padding:14px 20px 24px;
     position:relative;overflow:hidden;}
   header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:14px;
     background:repeating-linear-gradient(90deg,var(--mustard) 0 28px,var(--tomato) 28px 56px);}
+  .head-row{display:flex;align-items:center;gap:12px;}
+  .btn-menu{flex-shrink:0;background:rgba(255,255,255,.16);border:none;color:var(--paper);
+    font-size:1.4rem;width:44px;height:44px;border-radius:10px;cursor:pointer;line-height:1;}
+  .btn-menu:active{background:rgba(255,255,255,.3);}
   .back{color:var(--paper);text-decoration:none;font-size:.85rem;opacity:.85;}
-  .brand{font-size:1.4rem;margin:6px 0 0;letter-spacing:.3px;}
+  .brand{font-size:1.4rem;margin:10px 0 0;letter-spacing:.3px;}
 
   main{max-width:640px;margin:0 auto;padding:24px 18px 140px;}
   section h2{font-size:1.05rem;margin:0 0 12px;color:var(--green-dark);
@@ -50,7 +54,7 @@
 
   .bar{position:fixed;left:0;right:0;bottom:0;background:var(--green-dark);color:var(--paper);
     padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));
-    display:flex;align-items:center;justify-content:space-between;gap:14px;}
+    display:flex;align-items:center;justify-content:space-between;gap:14px;z-index:20;}
   .bar .total{line-height:1.2;}
   .bar .total b{font-size:1.05rem;display:block;}
   .bar .total span{font-size:.75rem;opacity:.8;}
@@ -58,6 +62,29 @@
     padding:12px 18px;font-size:.95rem;font-weight:700;cursor:pointer;white-space:nowrap;
     text-decoration:none;}
   .bar a.btn.disabled{opacity:.45;pointer-events:none;}
+
+  /* Menu samping (hamburger) */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;
+    transition:opacity .2s;z-index:50;}
+  .overlay.open{opacity:1;pointer-events:auto;}
+  .drawer{position:fixed;top:0;bottom:0;left:0;width:290px;max-width:85vw;background:var(--paper);
+    transform:translateX(-100%);transition:transform .25s ease;z-index:60;overflow-y:auto;
+    padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));box-shadow:2px 0 16px rgba(0,0,0,.2);}
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;background:var(--green);
+    color:var(--paper);padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px;}
+  .drawer-head b{font-family:Georgia,serif;font-size:1.1rem;}
+  .btn-tutup{background:none;border:none;color:var(--paper);font-size:1.4rem;cursor:pointer;line-height:1;}
+  .drawer-judul{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:#6a7a68;padding:16px 18px 6px;}
+  .drawer a{display:flex;align-items:center;gap:12px;padding:11px 18px;text-decoration:none;
+    color:var(--ink);font-size:.95rem;border-bottom:1px solid var(--line);}
+  .drawer a:active{background:#fff;}
+  .drawer a.aktif{background:#fff;font-weight:700;color:var(--green-dark);border-left:4px solid var(--mustard);padding-left:14px;}
+  .drawer .ico{width:34px;height:34px;border-radius:9px;background:var(--mustard);flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+  .drawer .ico.netral{background:#fff;border:1.5px solid var(--line);}
+  .drawer .kosong{padding:10px 18px;font-size:.85rem;color:#8a8a8a;}
 
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){ --paper:#F2EEE1; }
@@ -67,9 +94,25 @@
 <body>
 
 <header>
-  <a class="back" href="index.html">← Kembali ke kategori</a>
+  <div class="head-row">
+    <button class="btn-menu" id="btnMenu" type="button" aria-label="Buka menu kategori" aria-expanded="false">☰</button>
+    <a class="back" href="index.html">← Kembali ke kategori</a>
+  </div>
   <p class="brand" id="judulKategori">Memuat...</p>
 </header>
+
+<div class="overlay" id="overlay"></div>
+<nav class="drawer" id="drawer" aria-label="Menu kategori">
+  <div class="drawer-head">
+    <b>Menu</b>
+    <button class="btn-tutup" id="btnTutup" type="button" aria-label="Tutup menu">✕</button>
+  </div>
+  <a href="index.html"><span class="ico netral">🏠</span>Beranda</a>
+  <div class="drawer-judul">Kategori</div>
+  <div id="menuKategori"><p class="kosong">Memuat...</p></div>
+  <div class="drawer-judul">Belanja</div>
+  <a href="keranjang.html"><span class="ico netral">🛒</span>Keranjang</a>
+</nav>
 
 <main>
   <section>
@@ -108,8 +151,57 @@
 
   let produk = [];
 
+  function esc(s){
+    return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
   function fmt(n){
     return "Rp " + Number(n).toLocaleString("id-ID", {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+
+  // ---------- MENU HAMBURGER ----------
+  const drawer = document.getElementById("drawer");
+  const overlay = document.getElementById("overlay");
+  const btnMenu = document.getElementById("btnMenu");
+
+  function bukaMenu(){
+    drawer.classList.add("open");
+    overlay.classList.add("open");
+    btnMenu.setAttribute("aria-expanded", "true");
+  }
+  function tutupMenu(){
+    drawer.classList.remove("open");
+    overlay.classList.remove("open");
+    btnMenu.setAttribute("aria-expanded", "false");
+  }
+  btnMenu.addEventListener("click", bukaMenu);
+  document.getElementById("btnTutup").addEventListener("click", tutupMenu);
+  overlay.addEventListener("click", tutupMenu);
+  document.addEventListener("keydown", e => { if(e.key === "Escape") tutupMenu(); });
+
+  async function loadMenuKategori(){
+    const menu = document.getElementById("menuKategori");
+    try{
+      const snapshot = await getDocs(collection(db, "kategori"));
+      const list = [];
+      snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+      list.sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
+
+      menu.innerHTML = "";
+      if(list.length === 0){
+        menu.innerHTML = `<p class="kosong">Belum ada kategori.</p>`;
+        return;
+      }
+      list.forEach(k=>{
+        const a = document.createElement("a");
+        a.href = "kategori.html?kategori=" + encodeURIComponent(k.id);
+        if(k.id === kat) a.classList.add("aktif");
+        a.innerHTML = `<span class="ico">${esc(k.icon || "🛒")}</span>${esc(k.nama)}`;
+        menu.appendChild(a);
+      });
+    }catch(e){
+      menu.innerHTML = `<p class="kosong">Gagal memuat kategori.</p>`;
+    }
   }
 
   // ---------- KERANJANG (disimpan di localStorage, berlaku lintas kategori) ----------
@@ -133,6 +225,7 @@
     document.getElementById("btnKeranjang").classList.toggle("disabled", count === 0);
   }
 
+  // ---------- PRODUK ----------
   async function loadJudulKategori(){
     try{
       const snap = await getDoc(doc(db, "kategori", kat));
@@ -163,7 +256,7 @@
     const cart = getCart();
     const kataKunci = document.getElementById("cariProduk").value.trim().toLowerCase();
     const produkTampil = kataKunci
-      ? produk.filter(item => item.n.toLowerCase().includes(kataKunci))
+      ? produk.filter(item => (item.n || "").toLowerCase().includes(kataKunci))
       : produk;
 
     if(produk.length === 0){
@@ -171,7 +264,7 @@
       return;
     }
     if(produkTampil.length === 0){
-      el.innerHTML = `<p style="color:#8a8a8a;font-size:.9rem;padding:8px 4px;">Produk "${kataKunci}" tidak ditemukan.</p>`;
+      el.innerHTML = `<p style="color:#8a8a8a;font-size:.9rem;padding:8px 4px;">Produk "${esc(kataKunci)}" tidak ditemukan.</p>`;
       return;
     }
     produkTampil.forEach((item)=>{
@@ -179,9 +272,9 @@
       const row = document.createElement("div");
       row.className = "item";
       row.innerHTML = `
-        <img class="thumb" src="${item.img || ''}" alt="${item.n}" onerror="this.style.visibility='hidden'">
+        <img class="thumb" src="${item.img || ''}" alt="${esc(item.n)}" onerror="this.style.visibility='hidden'">
         <div class="info">
-          <div class="name">${item.n}</div>
+          <div class="name">${esc(item.n)}</div>
           <div class="price">${fmt(item.p)}</div>
         </div>
         <div class="stepper">
@@ -213,6 +306,7 @@
 
   document.getElementById("cariProduk").addEventListener("input", render);
 
+  loadMenuKategori();
   loadJudulKategori();
   loadProduk();
   updateBar();
