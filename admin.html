@@ -10,83 +10,183 @@
     --tomato:#C1442A; --mustard:#E2A430; --line:#20301F22;
   }
   *{box-sizing:border-box}
-  body{background:var(--paper);color:var(--ink);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;margin:0;}
-  .admin-wrap{max-width:560px;margin:0 auto;padding:24px 18px 60px;}
-  h1{font-size:1.3rem;color:var(--green-dark);font-family:Georgia,serif;margin-bottom:6px;}
-  h2{font-size:1.05rem;color:var(--green-dark);margin:30px 0 12px;border-bottom:2px solid var(--line);padding-bottom:6px;}
-  label{display:block;font-size:.85rem;font-weight:600;color:var(--green-dark);margin:12px 0 6px;}
-  input[type=text]{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:.95rem;background:#fff;color:var(--ink);}
-  input[type=file]{width:100%;padding:8px 0;font-size:.9rem;}
-  input:focus{outline:2px solid var(--mustard);border-color:var(--green);}
-  .btn-tambah{background:var(--green);color:#fff;border:none;border-radius:8px;padding:12px;width:100%;font-weight:700;font-size:.95rem;cursor:pointer;margin-top:10px;}
-  .btn-tambah:disabled{opacity:.5;cursor:not-allowed;}
-  .preview{width:80px;height:80px;object-fit:cover;border-radius:8px;margin-top:8px;border:1px solid var(--line);display:none;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;}
+  button{font-family:inherit;}
+  .hidden{display:none !important;}
 
-  .icon-row{display:flex;gap:8px;}
-  .icon-row input{flex:1;}
-  .icon-row input:first-child{flex:0 0 70px;text-align:center;font-size:1.2rem;}
+  /* Bar atas & tab */
+  .topbar{background:var(--green);color:var(--paper);display:flex;align-items:center;
+    justify-content:space-between;padding:14px 18px;}
+  .topbar b{font-family:Georgia,serif;font-size:1.15rem;}
+  .topbar .aksi{display:flex;gap:8px;align-items:center;}
+  .topbar a,.topbar button{color:var(--paper);font-size:.8rem;text-decoration:none;
+    border:1.5px solid rgba(255,255,255,.4);background:none;border-radius:8px;padding:6px 10px;cursor:pointer;}
+  .tabs{display:flex;background:#fff;border-bottom:1.5px solid var(--line);position:sticky;top:0;z-index:5;}
+  .tabs button,.tabs a{flex:1;text-align:center;padding:13px 6px;font-size:.9rem;font-weight:600;
+    color:#6a7a68;background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;text-decoration:none;}
+  .tabs .aktif{color:var(--green-dark);border-bottom-color:var(--mustard);}
 
-  /* Kartu kategori (bisa dibuka-tutup) */
-  .cat-card{background:#fff;border:1.5px solid var(--line);border-radius:12px;margin-top:12px;overflow:hidden;}
-  .cat-head{display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer;}
-  .cat-head .icon-box{width:44px;height:44px;border-radius:8px;background:var(--mustard);
-    display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
-  .cat-head .info{flex:1;min-width:0;}
-  .cat-head .count{display:block;font-size:.75rem;color:#6a7a68;margin-top:2px;}
-  .cat-head .arrow{color:var(--green-dark);transition:transform .15s;}
-  .cat-card.open .arrow{transform:rotate(180deg);}
-  .btn-hapus-kat{background:var(--tomato);color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:.8rem;}
-  .cat-body{display:none;padding:4px 14px 16px;border-top:1px solid var(--line);}
-  .cat-card.open .cat-body{display:block;}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 16px 110px;}
 
-  .f-cari{margin-top:18px;}
-  .row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);}
-  .row img{width:44px;height:44px;object-fit:cover;border-radius:6px;}
+  /* Form umum */
+  label{display:block;font-size:.82rem;font-weight:600;color:var(--green-dark);margin:12px 0 6px;}
+  input[type=text],input[type=email],input[type=password],select{
+    width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;
+    font-size:.95rem;background:#fff;color:var(--ink);}
+  input:focus,select:focus{outline:2px solid var(--mustard);border-color:var(--green);}
+  input[type=file]{width:100%;font-size:.88rem;padding:6px 0;}
+  .btn-utama{background:var(--green);color:#fff;border:none;border-radius:10px;padding:12px;width:100%;
+    font-weight:700;font-size:.95rem;cursor:pointer;margin-top:10px;}
+  .btn-utama:disabled{opacity:.5;cursor:not-allowed;}
+
+  /* Daftar produk */
+  .filter{display:grid;grid-template-columns:1fr;gap:10px;}
+  .info-jml{font-size:.8rem;color:#6a7a68;margin:12px 2px 4px;}
+  .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);}
+  .row img,.row .noimg{width:48px;height:48px;border-radius:8px;object-fit:cover;flex-shrink:0;
+    border:1px solid var(--line);background:#fff;}
+  .row .noimg{display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#b0b8ae;}
   .row .info{flex:1;min-width:0;}
-  .row .info span{display:block;font-size:.82rem;color:#4a5a48;}
-  .row button{border:none;border-radius:6px;padding:6px 10px;cursor:pointer;color:#fff;}
-  .row .btn-edit{background:var(--green);}
-  .row .btn-del{background:var(--tomato);}
-  .kosong{color:#8a8a8a;font-size:.85rem;padding:10px 0;}
+  .row .nama{font-weight:600;font-size:.95rem;overflow-wrap:anywhere;}
+  .row .harga{font-size:.82rem;color:#4a5a48;margin-top:2px;}
+  .btn-kecil{border:1.5px solid var(--green);color:var(--green-dark);background:#fff;border-radius:8px;
+    padding:6px 11px;font-size:.8rem;font-weight:600;cursor:pointer;}
+  .btn-kecil.bahaya{border-color:var(--tomato);color:var(--tomato);}
+  .kosong{color:#8a8a8a;font-size:.88rem;padding:14px 2px;}
 
-  input[type=email],input[type=password]{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:.95rem;background:#fff;color:var(--ink);}
-  .login-wrap{max-width:360px;margin:12vh auto 0;padding:24px 20px;background:#fff;border:1.5px solid var(--line);border-radius:14px;}
-  .login-wrap h1{margin-top:0;}
+  .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));
+    background:var(--green);color:#fff;border:none;border-radius:999px;padding:14px 26px;
+    font-size:1rem;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;z-index:10;white-space:nowrap;}
+  .fab:disabled{opacity:.5;cursor:not-allowed;}
+
+  /* Tab kategori */
+  .card{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;}
+  .card > b{display:block;color:var(--green-dark);}
+  .icon-row{display:flex;gap:8px;margin-top:10px;}
+  .icon-row input:first-child{flex:0 0 70px;text-align:center;font-size:1.2rem;}
+  .icon-box{width:44px;height:44px;border-radius:10px;background:var(--mustard);flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+
+  /* Form popup */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;
+    justify-content:center;z-index:50;}
+  .modal.open{display:flex;}
+  .sheet{background:var(--paper);width:100%;max-width:480px;max-height:92vh;overflow-y:auto;
+    border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));}
+  @media (min-width:600px){ .modal{align-items:center;} .sheet{border-radius:18px;} }
+  .sheet-head{display:flex;justify-content:space-between;align-items:center;}
+  .sheet-head b{font-family:Georgia,serif;font-size:1.1rem;color:var(--green-dark);}
+  .x{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--ink);}
+  .preview{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);
+    margin-top:8px;display:none;}
+  .hint{font-size:.78rem;color:#6a7a68;margin:4px 0 0;}
+  .sheet-aksi{display:flex;gap:10px;margin-top:16px;}
+  .sheet-aksi button{flex:1;border-radius:10px;padding:13px;font-weight:700;font-size:.95rem;cursor:pointer;}
+  .btn-batal{background:#fff;border:1.5px solid var(--line);color:var(--ink);}
+  .btn-simpan{background:var(--green);color:#fff;border:none;}
+  .btn-simpan:disabled{opacity:.5;cursor:not-allowed;}
+
+  .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--green-dark);color:#fff;
+    padding:10px 18px;border-radius:999px;font-size:.88rem;opacity:0;pointer-events:none;
+    transition:opacity .2s;z-index:100;}
+  .toast.show{opacity:1;}
+
+  /* Login */
+  .login-wrap{max-width:360px;margin:12vh auto 0;padding:24px 20px;background:#fff;
+    border:1.5px solid var(--line);border-radius:14px;}
+  .login-wrap h1{margin:0 0 4px;font-size:1.3rem;color:var(--green-dark);font-family:Georgia,serif;}
   .login-err{color:var(--tomato);font-size:.85rem;margin-top:10px;min-height:1.2em;}
-  .btn-keluar{background:none;border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:.8rem;cursor:pointer;color:var(--green-dark);float:right;}
 </style>
 </head>
 <body>
-<div class="login-wrap" id="loginBox" style="display:none;">
+
+<!-- LOGIN -->
+<div class="login-wrap hidden" id="loginBox">
   <h1>Masuk Admin</h1>
   <label for="loginEmail">Email</label>
   <input type="email" id="loginEmail" autocomplete="username">
   <label for="loginPass">Password</label>
   <input type="password" id="loginPass" autocomplete="current-password">
-  <button class="btn-tambah" id="btnLogin" type="button">Masuk</button>
+  <button class="btn-utama" id="btnLogin" type="button">Masuk</button>
   <p class="login-err" id="loginErr"></p>
 </div>
 
-<div class="admin-wrap" id="appAdmin" style="display:none;">
-  <button class="btn-keluar" id="btnKeluar" type="button">Keluar</button>
-  <h1>Kelola Toko</h1>
-  <a href="laporan.html" style="display:inline-block;margin-bottom:6px;font-size:.85rem;color:var(--green-dark);">📊 Lihat Laporan Penjualan</a>
-
-  <h2>Tambah Kategori</h2>
-  <div class="icon-row">
-    <input type="text" id="iconKategori" placeholder="🥬" maxlength="4">
-    <input type="text" id="namaKategori" placeholder="Contoh: Buah & Sayur">
+<!-- APLIKASI ADMIN -->
+<div id="appAdmin" class="hidden">
+  <div class="topbar">
+    <b>Kelola Toko</b>
+    <div class="aksi">
+      <a href="index.html" target="_blank">Lihat Toko</a>
+      <button id="btnKeluar" type="button">Keluar</button>
+    </div>
   </div>
-  <button class="btn-tambah" id="btnTambahKategori">Tambah Kategori</button>
 
-  <h2>Kategori & Produk</h2>
-  <p style="font-size:.82rem;color:#5a6a58;margin:0;">Klik kategori untuk membuka, lalu tambah atau edit produk di dalamnya.</p>
-  <div id="daftarKategori">Memuat...</div>
+  <div class="tabs">
+    <button id="tabBtnProduk" class="aktif" type="button">Produk</button>
+    <button id="tabBtnKategori" type="button">Kategori</button>
+    <a href="laporan.html">Laporan</a>
+  </div>
+
+  <!-- TAB PRODUK -->
+  <div class="wrap" id="panelProduk">
+    <div class="filter">
+      <select id="pilihKategori"></select>
+      <input type="text" id="cariProduk" placeholder="Cari produk...">
+    </div>
+    <div class="info-jml" id="infoJumlah"></div>
+    <div id="daftarProduk"></div>
+    <button class="fab" id="btnTambah" type="button">＋ Tambah Produk</button>
+  </div>
+
+  <!-- TAB KATEGORI -->
+  <div class="wrap hidden" id="panelKategori">
+    <div class="card">
+      <b>Tambah kategori baru</b>
+      <div class="icon-row">
+        <input type="text" id="kIcon" placeholder="🥬" maxlength="4">
+        <input type="text" id="kNama" placeholder="Contoh: Buah & Sayur">
+      </div>
+      <button class="btn-utama" id="btnTambahKat" type="button">Tambah Kategori</button>
+    </div>
+    <div id="listKategori"></div>
+  </div>
 </div>
+
+<!-- FORM PRODUK (popup) -->
+<div class="modal" id="modal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <b id="modalJudul">Tambah Produk</b>
+      <button class="x" id="btnTutupModal" type="button" aria-label="Tutup">✕</button>
+    </div>
+
+    <label for="fNama">Nama produk</label>
+    <input type="text" id="fNama" placeholder="Contoh: Beras 5kg" autocomplete="off">
+
+    <label for="fHarga">Harga (Rp)</label>
+    <input type="text" id="fHarga" inputmode="decimal" placeholder="Contoh: 57.302,29" autocomplete="off">
+
+    <label for="fKategori">Kategori</label>
+    <select id="fKategori"></select>
+
+    <label for="fGambar">Foto produk (JPG/PNG)</label>
+    <input type="file" id="fGambar" accept="image/*">
+    <img id="fPreview" class="preview" alt="">
+
+    <p class="hint" id="hintTambah">Setelah disimpan, form tetap terbuka untuk produk berikutnya. Tekan "Selesai" kalau sudah.</p>
+
+    <div class="sheet-aksi">
+      <button class="btn-batal" id="btnBatal" type="button">Selesai</button>
+      <button class="btn-simpan" id="btnSimpan" type="button">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, collection, getDocs, addDoc, deleteDoc, doc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, getDocs, addDoc, deleteDoc, doc, setDoc, updateDoc, query, where, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const firebaseConfig = {
@@ -104,10 +204,12 @@
   const produkRef = collection(db, "produk");
   const kategoriRef = collection(db, "kategori");
 
-  let kategoriList = [];     // [{id, nama, icon}]
-  let semuaProduk = {};      // id -> data produk
-  const terbuka = new Set(); // kategori yang sedang terbuka
-  const sedangEdit = {};     // id kategori -> id produk yang sedang diedit
+  const $ = id => document.getElementById(id);
+
+  let kategoriList = [];   // [{id, nama, icon}]
+  let produkCache = {};    // idKategori -> [{id, nama, harga, kategori, gambar}]
+  let katAktif = "";       // kategori yang sedang ditampilkan
+  let editId = null;       // id produk yang sedang diedit (null = tambah baru)
 
   // ---------- UTILITAS ----------
   function esc(s){
@@ -116,6 +218,14 @@
 
   function fmt(n){
     return "Rp " + Number(n).toLocaleString("id-ID", {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+
+  function toast(pesan){
+    const t = $("toast");
+    t.textContent = pesan;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=> t.classList.remove("show"), 1800);
   }
 
   function formatInputHarga(el){
@@ -128,6 +238,7 @@
       el.value = decimal !== undefined ? integer + "," + decimal : integer;
     });
   }
+  formatInputHarga($("fHarga"));
 
   function parseHarga(str){
     const bersih = str.replace(/\./g, "").replace(",", ".");
@@ -166,32 +277,165 @@
     });
   }
 
-  // ---------- MUAT DATA ----------
+  // ---------- TAB ----------
+  function gantiTab(nama){
+    const produk = nama === "produk";
+    $("panelProduk").classList.toggle("hidden", !produk);
+    $("panelKategori").classList.toggle("hidden", produk);
+    $("tabBtnProduk").classList.toggle("aktif", produk);
+    $("tabBtnKategori").classList.toggle("aktif", !produk);
+  }
+  $("tabBtnProduk").addEventListener("click", ()=> gantiTab("produk"));
+  $("tabBtnKategori").addEventListener("click", ()=> gantiTab("kategori"));
+
+  // ---------- KATEGORI ----------
   async function muatKategori(){
     const snap = await getDocs(kategoriRef);
     kategoriList = [];
     snap.forEach(d => kategoriList.push({ id: d.id, ...d.data() }));
+    kategoriList.sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
   }
 
-  async function muatProduk(){
-    const snap = await getDocs(produkRef);
-    semuaProduk = {};
-    snap.forEach(d => { semuaProduk[d.id] = d.data(); });
+  function isiPilihanKategori(){
+    const sel = $("pilihKategori");
+    const fSel = $("fKategori");
+    sel.innerHTML = "";
+    fSel.innerHTML = "";
+    kategoriList.forEach(k=>{
+      const label = (k.icon || "🛒") + " " + k.nama;
+      sel.add(new Option(label, k.id));
+      fSel.add(new Option(label, k.id));
+    });
+
+    let tersimpan = "";
+    try{ tersimpan = localStorage.getItem("adminKategori") || ""; }catch(e){}
+    const calon = katAktif || tersimpan;
+    katAktif = kategoriList.some(k => k.id === calon) ? calon : (kategoriList[0] ? kategoriList[0].id : "");
+    sel.value = katAktif;
   }
 
-  // ---------- DAFTAR PRODUK DI DALAM KATEGORI ----------
-  function renderList(card, catId){
-    const el = card.querySelector(".list-produk");
-    const kata = card.querySelector(".f-cari").value.trim().toLowerCase();
-    const items = Object.entries(semuaProduk).filter(([id, d]) => d.kategori === catId);
-    card.querySelector(".count").textContent = items.length + " produk";
+  function renderKategoriTab(){
+    const el = $("listKategori");
+    el.innerHTML = "";
+    if(kategoriList.length === 0){
+      el.innerHTML = `<p class="kosong">Belum ada kategori. Tambahkan lewat form di atas.</p>`;
+      return;
+    }
+    kategoriList.forEach(k=>{
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `
+        <div class="icon-box">${esc(k.icon || "🛒")}</div>
+        <div class="info"><div class="nama">${esc(k.nama)}</div></div>
+        <button class="btn-kecil bahaya" type="button" data-hapus="${esc(k.id)}">Hapus</button>`;
+      el.appendChild(row);
+    });
+    el.querySelectorAll("[data-hapus]").forEach(btn=>{
+      btn.addEventListener("click", ()=> hapusKategori(btn.dataset.hapus));
+    });
+  }
 
-    const tampil = (kata ? items.filter(([id, d]) => (d.nama || "").toLowerCase().includes(kata)) : items)
-      .sort((a, b) => (a[1].nama || "").localeCompare(b[1].nama || ""));
+  async function hapusKategori(id){
+    const k = kategoriList.find(x => x.id === id);
+    if(!k) return;
+    let jumlah = null;
+    try{
+      const hasil = await getCountFromServer(query(produkRef, where("kategori", "==", id)));
+      jumlah = hasil.data().count;
+    }catch(e){}
+    const catatan = jumlah ? ` Ada ${jumlah} produk di dalamnya. Produk TIDAK ikut terhapus, tapi tidak akan terlihat di toko.` : "";
+    if(!confirm(`Hapus kategori "${k.nama}"?${catatan}`)) return;
+    try{
+      await deleteDoc(doc(db, "kategori", id));
+      delete produkCache[id];
+      if(katAktif === id) katAktif = "";
+      await muatKategori();
+      isiPilihanKategori();
+      renderKategoriTab();
+      await tampilProduk();
+      toast("Kategori dihapus");
+    }catch(err){
+      console.error(err);
+      alert("Gagal menghapus kategori. Coba lagi.");
+    }
+  }
+
+  $("btnTambahKat").addEventListener("click", async ()=>{
+    const nama = $("kNama").value.trim();
+    const icon = $("kIcon").value.trim() || "🛒";
+    const kode = slugify(nama);
+    if(!nama || !kode){
+      alert("Nama kategori wajib diisi.");
+      return;
+    }
+    const btn = $("btnTambahKat");
+    btn.disabled = true;
+    try{
+      await setDoc(doc(db, "kategori", kode), { nama, icon });
+      $("kNama").value = "";
+      $("kIcon").value = "";
+      katAktif = kode;
+      await muatKategori();
+      isiPilihanKategori();
+      renderKategoriTab();
+      await tampilProduk();
+      toast("Kategori ditambahkan");
+    }catch(err){
+      console.error(err);
+      alert("Gagal menambah kategori. Coba lagi.");
+    }finally{
+      btn.disabled = false;
+    }
+  });
+
+  // ---------- PRODUK ----------
+  async function muatProduk(idKategori){
+    if(produkCache[idKategori]) return produkCache[idKategori];
+    const snap = await getDocs(query(produkRef, where("kategori", "==", idKategori)));
+    const arr = [];
+    snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+    produkCache[idKategori] = arr;
+    return arr;
+  }
+
+  async function tampilProduk(){
+    const el = $("daftarProduk");
+    if(kategoriList.length === 0 || !katAktif){
+      el.innerHTML = `<p class="kosong">Belum ada kategori. Buat dulu di tab <b>Kategori</b>.</p>`;
+      $("infoJumlah").textContent = "";
+      $("btnTambah").disabled = true;
+      return;
+    }
+    $("btnTambah").disabled = false;
+
+    if(!produkCache[katAktif]){
+      el.innerHTML = `<p class="kosong">Memuat produk...</p>`;
+      const diminta = katAktif;
+      try{
+        await muatProduk(diminta);
+      }catch(err){
+        console.error(err);
+        el.innerHTML = `<p class="kosong">Gagal memuat produk. Coba refresh halaman.</p>`;
+        return;
+      }
+      if(diminta !== katAktif) return; // pilihan kategori sudah berganti
+    }
+    renderProduk();
+  }
+
+  function renderProduk(){
+    const el = $("daftarProduk");
+    const arr = produkCache[katAktif] || [];
+    const kata = $("cariProduk").value.trim().toLowerCase();
+    const tampil = (kata ? arr.filter(p => (p.nama || "").toLowerCase().includes(kata)) : arr)
+      .slice()
+      .sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
+
+    $("infoJumlah").textContent = kata ? `${tampil.length} dari ${arr.length} produk` : `${arr.length} produk`;
 
     el.innerHTML = "";
-    if(items.length === 0){
-      el.innerHTML = `<p class="kosong">Belum ada produk di kategori ini.</p>`;
+    if(arr.length === 0){
+      el.innerHTML = `<p class="kosong">Belum ada produk di kategori ini. Tekan <b>＋ Tambah Produk</b>.</p>`;
       return;
     }
     if(tampil.length === 0){
@@ -199,212 +443,165 @@
       return;
     }
 
-    tampil.forEach(([id, d])=>{
+    tampil.forEach(p=>{
       const row = document.createElement("div");
       row.className = "row";
+      const foto = p.gambar
+        ? `<img src="${esc(p.gambar)}" alt="" onerror="this.style.visibility='hidden'">`
+        : `<div class="noimg">📦</div>`;
       row.innerHTML = `
-        <img src="${d.gambar || ''}" onerror="this.style.visibility='hidden'">
-        <div class="info"><b>${esc(d.nama)}</b><span>${fmt(d.harga)}</span></div>
-        <button class="btn-edit" data-edit="${id}">Edit</button>
-        <button class="btn-del" data-del="${id}">Hapus</button>`;
+        ${foto}
+        <div class="info">
+          <div class="nama">${esc(p.nama)}</div>
+          <div class="harga">${fmt(p.harga)}</div>
+        </div>
+        <button class="btn-kecil" type="button" data-edit="${esc(p.id)}">Edit</button>
+        <button class="btn-kecil bahaya" type="button" data-del="${esc(p.id)}">Hapus</button>`;
       el.appendChild(row);
     });
 
     el.querySelectorAll("[data-edit]").forEach(btn=>{
-      btn.addEventListener("click", ()=> mulaiEdit(card, catId, btn.dataset.edit));
+      btn.addEventListener("click", ()=> bukaForm(btn.dataset.edit));
     });
     el.querySelectorAll("[data-del]").forEach(btn=>{
-      btn.addEventListener("click", async ()=>{
-        if(!confirm("Hapus produk ini?")) return;
-        await deleteDoc(doc(db, "produk", btn.dataset.del));
-        delete semuaProduk[btn.dataset.del];
-        if(sedangEdit[catId] === btn.dataset.del) resetForm(card, catId);
-        renderList(card, catId);
-      });
+      btn.addEventListener("click", ()=> hapusProduk(btn.dataset.del));
     });
   }
 
-  // ---------- FORM PRODUK (per kategori) ----------
-  function resetForm(card, catId){
-    delete sedangEdit[catId];
-    card.querySelector(".f-nama").value = "";
-    card.querySelector(".f-harga").value = "";
-    card.querySelector(".f-gambar").value = "";
-    card.querySelector(".f-preview").style.display = "none";
-    card.querySelector(".f-simpan").textContent = "Tambah Produk";
-    card.querySelector(".f-batal").style.display = "none";
-  }
-
-  function mulaiEdit(card, catId, id){
-    const d = semuaProduk[id];
-    if(!d) return;
-    sedangEdit[catId] = id;
-    card.querySelector(".f-nama").value = d.nama || "";
-    card.querySelector(".f-harga").value = Number(d.harga).toLocaleString("id-ID", {minimumFractionDigits:2, maximumFractionDigits:2});
-    card.querySelector(".f-gambar").value = "";
-    const pv = card.querySelector(".f-preview");
-    pv.src = d.gambar || "";
-    pv.style.display = d.gambar ? "block" : "none";
-    card.querySelector(".f-simpan").textContent = "Simpan Perubahan";
-    card.querySelector(".f-batal").style.display = "block";
-    card.querySelector(".form-mini").scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-
-  // ---------- DAFTAR KATEGORI ----------
-  function renderKategori(){
-    const wadah = document.getElementById("daftarKategori");
-    wadah.innerHTML = "";
-
-    if(kategoriList.length === 0){
-      wadah.innerHTML = `<p class="kosong">Belum ada kategori. Tambahkan dulu di atas.</p>`;
-      return;
+  async function hapusProduk(id){
+    const p = (produkCache[katAktif] || []).find(x => x.id === id);
+    if(!p) return;
+    if(!confirm(`Hapus produk "${p.nama}"?`)) return;
+    try{
+      await deleteDoc(doc(db, "produk", id));
+      produkCache[katAktif] = produkCache[katAktif].filter(x => x.id !== id);
+      renderProduk();
+      toast("Produk dihapus");
+    }catch(err){
+      console.error(err);
+      alert("Gagal menghapus. Coba lagi.");
     }
-
-    kategoriList.forEach(k=>{
-      const card = document.createElement("div");
-      card.className = "cat-card" + (terbuka.has(k.id) ? " open" : "");
-      card.innerHTML = `
-        <div class="cat-head">
-          <div class="icon-box">${esc(k.icon || "🛒")}</div>
-          <div class="info"><b>${esc(k.nama)}</b><span class="count"></span></div>
-          <button class="btn-hapus-kat" type="button">Hapus</button>
-          <span class="arrow">▾</span>
-        </div>
-        <div class="cat-body">
-          <div class="form-mini">
-            <label>Nama produk</label>
-            <input type="text" class="f-nama" placeholder="Contoh: Beras 5kg">
-            <label>Harga (Rp)</label>
-            <input type="text" class="f-harga" inputmode="decimal" placeholder="Contoh: 57.302,29">
-            <label>Foto produk (JPG/PNG)</label>
-            <input type="file" class="f-gambar" accept="image/*">
-            <img class="preview f-preview">
-            <button class="btn-tambah f-simpan" type="button">Tambah Produk</button>
-            <button class="btn-tambah f-batal" type="button" style="display:none;background:#8a8a8a;">Batal Edit</button>
-          </div>
-          <input type="text" class="f-cari" placeholder="Cari produk di kategori ini...">
-          <div class="list-produk"></div>
-        </div>`;
-      wadah.appendChild(card);
-
-      const head = card.querySelector(".cat-head");
-      const fHarga = card.querySelector(".f-harga");
-      const fGambar = card.querySelector(".f-gambar");
-      const fPreview = card.querySelector(".f-preview");
-      const btnSimpan = card.querySelector(".f-simpan");
-
-      formatInputHarga(fHarga);
-
-      // Buka / tutup kategori
-      head.addEventListener("click", (e)=>{
-        if(e.target.closest(".btn-hapus-kat")) return;
-        card.classList.toggle("open");
-        if(card.classList.contains("open")) terbuka.add(k.id); else terbuka.delete(k.id);
-      });
-
-      // Hapus kategori
-      card.querySelector(".btn-hapus-kat").addEventListener("click", async ()=>{
-        const jumlah = Object.values(semuaProduk).filter(d => d.kategori === k.id).length;
-        const pesan = jumlah > 0
-          ? `Hapus kategori "${k.nama}"? Ada ${jumlah} produk di dalamnya. Produk TIDAK ikut terhapus, tapi tidak akan terlihat di halaman toko.`
-          : `Hapus kategori "${k.nama}"?`;
-        if(!confirm(pesan)) return;
-        await deleteDoc(doc(db, "kategori", k.id));
-        terbuka.delete(k.id);
-        await muatKategori();
-        renderKategori();
-      });
-
-      // Preview foto
-      fGambar.addEventListener("change", async (e)=>{
-        const file = e.target.files[0];
-        if(!file){ fPreview.style.display = "none"; return; }
-        fPreview.src = await resizeImage(file);
-        fPreview.style.display = "block";
-      });
-
-      // Cari produk
-      card.querySelector(".f-cari").addEventListener("input", ()=> renderList(card, k.id));
-
-      // Batal edit
-      card.querySelector(".f-batal").addEventListener("click", ()=> resetForm(card, k.id));
-
-      // Simpan (tambah baru / simpan perubahan)
-      btnSimpan.addEventListener("click", async ()=>{
-        const nama = card.querySelector(".f-nama").value.trim();
-        const harga = parseHarga(fHarga.value.trim());
-        const file = fGambar.files[0];
-
-        if(!nama || !harga || harga <= 0){
-          alert("Nama dan harga wajib diisi.");
-          return;
-        }
-
-        const editId = sedangEdit[k.id];
-        btnSimpan.disabled = true;
-        btnSimpan.textContent = "Menyimpan...";
-
-        try{
-          if(editId){
-            let gambar = (semuaProduk[editId] || {}).gambar || "";
-            if(file) gambar = await resizeImage(file);
-            await updateDoc(doc(db, "produk", editId), { nama, harga, kategori: k.id, gambar });
-          }else{
-            const gambar = file ? await resizeImage(file) : "";
-            await addDoc(produkRef, { nama, harga, kategori: k.id, gambar });
-          }
-          await muatProduk();
-          resetForm(card, k.id);
-          renderList(card, k.id);
-          if(!editId) card.querySelector(".f-nama").focus(); // siap input produk berikutnya
-        }catch(err){
-          console.error(err);
-          alert("Gagal menyimpan. Coba lagi.");
-          btnSimpan.textContent = editId ? "Simpan Perubahan" : "Tambah Produk";
-        }finally{
-          btnSimpan.disabled = false;
-        }
-      });
-
-      renderList(card, k.id);
-    });
   }
 
-  // ---------- TAMBAH KATEGORI ----------
-  document.getElementById("btnTambahKategori").addEventListener("click", async ()=>{
-    const nama = document.getElementById("namaKategori").value.trim();
-    const icon = document.getElementById("iconKategori").value.trim() || "🛒";
-    const kode = slugify(nama);
+  $("pilihKategori").addEventListener("change", ()=>{
+    katAktif = $("pilihKategori").value;
+    try{ localStorage.setItem("adminKategori", katAktif); }catch(e){}
+    $("cariProduk").value = "";
+    tampilProduk();
+  });
+  $("cariProduk").addEventListener("input", renderProduk);
 
-    if(!nama || !kode){
-      alert("Nama kategori wajib diisi.");
-      return;
+  // ---------- FORM PRODUK (popup) ----------
+  function bukaForm(id){
+    editId = id || null;
+    const p = id ? (produkCache[katAktif] || []).find(x => x.id === id) : null;
+
+    $("modalJudul").textContent = p ? "Edit Produk" : "Tambah Produk";
+    $("fNama").value = p ? (p.nama || "") : "";
+    $("fHarga").value = p
+      ? Number(p.harga).toLocaleString("id-ID", {minimumFractionDigits:2, maximumFractionDigits:2})
+      : "";
+    $("fKategori").value = p ? p.kategori : katAktif;
+    $("fGambar").value = "";
+    const pv = $("fPreview");
+    pv.src = p && p.gambar ? p.gambar : "";
+    pv.style.display = p && p.gambar ? "block" : "none";
+    $("btnBatal").textContent = p ? "Batal" : "Selesai";
+    $("hintTambah").style.display = p ? "none" : "block";
+
+    $("modal").classList.add("open");
+    setTimeout(()=> $("fNama").focus(), 50);
+  }
+
+  function tutupForm(){
+    $("modal").classList.remove("open");
+    editId = null;
+  }
+
+  $("fGambar").addEventListener("change", async (e)=>{
+    const file = e.target.files[0];
+    const pv = $("fPreview");
+    if(!file){ pv.style.display = "none"; return; }
+    try{
+      pv.src = await resizeImage(file);
+      pv.style.display = "block";
+    }catch(err){
+      alert("Foto tidak bisa dibaca. Coba file lain.");
+      e.target.value = "";
     }
-
-    await setDoc(doc(db, "kategori", kode), { nama, icon });
-    document.getElementById("namaKategori").value = "";
-    document.getElementById("iconKategori").value = "";
-
-    terbuka.add(kode); // langsung terbuka supaya bisa mulai isi produk
-    await muatKategori();
-    renderKategori();
   });
 
+  async function simpan(){
+    const nama = $("fNama").value.trim();
+    const harga = parseHarga($("fHarga").value.trim());
+    const kategori = $("fKategori").value;
+    const file = $("fGambar").files[0];
+
+    if(!nama || !harga || harga <= 0 || !kategori){
+      alert("Nama, harga, dan kategori wajib diisi.");
+      return;
+    }
+
+    const btn = $("btnSimpan");
+    btn.disabled = true;
+    btn.textContent = "Menyimpan...";
+
+    try{
+      if(editId){
+        const lama = (produkCache[katAktif] || []).find(x => x.id === editId) || {};
+        const gambar = file ? await resizeImage(file) : (lama.gambar || "");
+        await updateDoc(doc(db, "produk", editId), { nama, harga, kategori, gambar });
+
+        produkCache[katAktif] = (produkCache[katAktif] || []).filter(x => x.id !== editId);
+        if(produkCache[kategori]) produkCache[kategori].push({ id: editId, nama, harga, kategori, gambar });
+
+        tutupForm();
+        toast("Perubahan disimpan");
+      }else{
+        const gambar = file ? await resizeImage(file) : "";
+        const ref = await addDoc(produkRef, { nama, harga, kategori, gambar });
+        if(produkCache[kategori]) produkCache[kategori].push({ id: ref.id, nama, harga, kategori, gambar });
+
+        // Kosongkan form, siap untuk produk berikutnya
+        $("fNama").value = "";
+        $("fHarga").value = "";
+        $("fGambar").value = "";
+        $("fPreview").style.display = "none";
+        toast(kategori === katAktif ? "✓ Tersimpan" : "✓ Tersimpan di kategori lain");
+        $("fNama").focus();
+      }
+      renderProduk();
+    }catch(err){
+      console.error(err);
+      alert("Gagal menyimpan. Coba lagi.");
+    }finally{
+      btn.disabled = false;
+      btn.textContent = "Simpan";
+    }
+  }
+
+  $("btnTambah").addEventListener("click", ()=> bukaForm());
+  $("btnTutupModal").addEventListener("click", tutupForm);
+  $("btnBatal").addEventListener("click", tutupForm);
+  $("btnSimpan").addEventListener("click", simpan);
+  $("modal").addEventListener("click", (e)=>{ if(e.target === $("modal")) tutupForm(); });
+  $("fNama").addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); $("fHarga").focus(); } });
+  $("fHarga").addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); simpan(); } });
+  document.addEventListener("keydown", (e)=>{ if(e.key === "Escape") tutupForm(); });
+
   // ---------- LOGIN ----------
-  const loginBox = document.getElementById("loginBox");
-  const appAdmin = document.getElementById("appAdmin");
-  const loginErr = document.getElementById("loginErr");
+  const loginErr = $("loginErr");
   let sudahMuat = false;
 
   async function masuk(){
-    const email = document.getElementById("loginEmail").value.trim();
-    const pass = document.getElementById("loginPass").value;
+    const email = $("loginEmail").value.trim();
+    const pass = $("loginPass").value;
     loginErr.textContent = "";
     if(!email || !pass){
       loginErr.textContent = "Isi email dan password.";
       return;
     }
-    const btn = document.getElementById("btnLogin");
+    const btn = $("btnLogin");
     btn.disabled = true;
     btn.textContent = "Masuk...";
     try{
@@ -420,24 +617,33 @@
     }
   }
 
-  document.getElementById("btnLogin").addEventListener("click", masuk);
-  document.getElementById("loginPass").addEventListener("keydown", e => { if(e.key === "Enter") masuk(); });
-  document.getElementById("btnKeluar").addEventListener("click", ()=> signOut(auth));
+  $("btnLogin").addEventListener("click", masuk);
+  $("loginPass").addEventListener("keydown", e => { if(e.key === "Enter") masuk(); });
+  $("btnKeluar").addEventListener("click", ()=> signOut(auth));
 
   // ---------- MULAI (setelah login) ----------
   onAuthStateChanged(auth, async (user)=>{
     if(user){
-      loginBox.style.display = "none";
-      appAdmin.style.display = "block";
+      $("loginBox").classList.add("hidden");
+      $("appAdmin").classList.remove("hidden");
       if(!sudahMuat){
         sudahMuat = true;
-        await Promise.all([muatKategori(), muatProduk()]);
-        renderKategori();
+        try{
+          await muatKategori();
+          isiPilihanKategori();
+          renderKategoriTab();
+          await tampilProduk();
+        }catch(err){
+          console.error(err);
+          $("daftarProduk").innerHTML = `<p class="kosong">Gagal memuat data. Coba refresh halaman.</p>`;
+        }
       }
     }else{
-      appAdmin.style.display = "none";
-      loginBox.style.display = "block";
+      $("appAdmin").classList.add("hidden");
+      $("loginBox").classList.remove("hidden");
       sudahMuat = false;
+      produkCache = {};
+      tutupForm();
     }
   });
 </script>
