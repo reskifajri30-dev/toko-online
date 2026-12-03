@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin - Kelola Toko</title>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
   :root{
     --paper:#FBF6EA; --ink:#20301F; --green:#25553F; --green-dark:#173D2B;
@@ -54,9 +55,11 @@
   .btn-kecil.bahaya{border-color:var(--tomato);color:var(--tomato);}
   .kosong{color:#8a8a8a;font-size:.88rem;padding:14px 2px;}
 
-  .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));
-    background:var(--green);color:#fff;border:none;border-radius:999px;padding:14px 26px;
-    font-size:1rem;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;z-index:10;white-space:nowrap;}
+  .fab-group{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));
+    display:flex;gap:10px;z-index:10;}
+  .fab{background:var(--green);color:#fff;border:none;border-radius:999px;padding:14px 22px;
+    font-size:1rem;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap;}
+  .fab.scan{background:var(--mustard);color:var(--green-dark);}
   .fab:disabled{opacity:.5;cursor:not-allowed;}
 
   /* Tab kategori */
@@ -80,6 +83,9 @@
   .preview{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);
     margin-top:8px;display:none;}
   .hint{font-size:.78rem;color:#6a7a68;margin:4px 0 0;}
+  .barcode-row{display:flex;gap:8px;align-items:center;}
+  .barcode-row input{flex:1;}
+  .barcode-row .btn-kecil{padding:10px 12px;white-space:nowrap;}
   .sheet-aksi{display:flex;gap:10px;margin-top:16px;}
   .sheet-aksi button{flex:1;border-radius:10px;padding:13px;font-weight:700;font-size:.95rem;cursor:pointer;}
   .btn-batal{background:#fff;border:1.5px solid var(--line);color:var(--ink);}
@@ -135,7 +141,10 @@
     </div>
     <div class="info-jml" id="infoJumlah"></div>
     <div id="daftarProduk"></div>
-    <button class="fab" id="btnTambah" type="button">＋ Tambah Produk</button>
+    <div class="fab-group">
+      <button class="fab scan" id="btnScan" type="button">📷 Scan</button>
+      <button class="fab" id="btnTambah" type="button">＋ Tambah</button>
+    </div>
   </div>
 
   <!-- TAB KATEGORI -->
@@ -160,6 +169,13 @@
       <button class="x" id="btnTutupModal" type="button" aria-label="Tutup">✕</button>
     </div>
 
+    <label for="fBarcode">Barcode</label>
+    <div class="barcode-row">
+      <input type="text" id="fBarcode" inputmode="numeric" placeholder="Scan atau ketik, lalu Enter" autocomplete="off">
+      <button class="btn-kecil" id="btnScanForm" type="button">📷 Scan</button>
+    </div>
+    <p class="hint">Nama produk terisi otomatis kalau ada di database online. Harga tetap diisi manual.</p>
+
     <label for="fNama">Nama produk</label>
     <input type="text" id="fNama" placeholder="Contoh: Beras 5kg" autocomplete="off">
 
@@ -178,6 +194,21 @@
     <div class="sheet-aksi">
       <button class="btn-batal" id="btnBatal" type="button">Selesai</button>
       <button class="btn-simpan" id="btnSimpan" type="button">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCANNER BARCODE -->
+<div class="modal" id="scanModal" style="z-index:70;">
+  <div class="sheet">
+    <div class="sheet-head">
+      <b>Scan Barcode</b>
+      <button class="x" id="btnTutupScan" type="button" aria-label="Tutup">✕</button>
+    </div>
+    <p class="hint">Arahkan kamera ke barcode di kemasan produk, tahan sebentar sampai terbaca.</p>
+    <div id="readerBox" style="width:100%;margin-top:10px;border-radius:12px;overflow:hidden;background:#000;min-height:200px;"></div>
+    <div class="sheet-aksi">
+      <button class="btn-batal" id="btnBatalScan" type="button">Batal</button>
     </div>
   </div>
 </div>
@@ -205,6 +236,13 @@
   const kategoriRef = collection(db, "kategori");
 
   const $ = id => document.getElementById(id);
+
+  // Status fitur scan barcode
+  let alurScan = false;      // true = sedang alur "scan produk baru" (scanner dibuka lagi setelah simpan)
+  let gambarScan = "";       // alamat foto dari database online (kalau ditemukan)
+  let pemindai = null;       // objek pemindai kamera
+  let saatTerbaca = null;    // fungsi yang dipanggil begitu barcode terbaca
+  let sudahTerbaca = false;  // mencegah satu barcode diproses berkali-kali
 
   let kategoriList = [];   // [{id, nama, icon}]
   let produkCache = {};    // idKategori -> [{id, nama, harga, kategori, gambar}]
@@ -497,6 +535,8 @@
     const p = id ? (produkCache[katAktif] || []).find(x => x.id === id) : null;
 
     $("modalJudul").textContent = p ? "Edit Produk" : "Tambah Produk";
+    $("fBarcode").value = p ? (p.barcode || "") : "";
+    gambarScan = "";
     $("fNama").value = p ? (p.nama || "") : "";
     $("fHarga").value = p
       ? Number(p.harga).toLocaleString("id-ID", {minimumFractionDigits:2, maximumFractionDigits:2})
@@ -518,6 +558,159 @@
     editId = null;
   }
 
+  function selesaiForm(){
+    alurScan = false;
+    tutupForm();
+  }
+
+  // ---------- SCAN BARCODE ----------
+  async function cariBarcode(kode){
+    const snap = await getDocs(query(produkRef, where("barcode", "==", kode)));
+    let hasil = null;
+    snap.forEach(d => { if(!hasil) hasil = { id: d.id, ...d.data() }; });
+    return hasil;
+  }
+
+  // Pindah ke kategori produk tersebut lalu buka form edit
+  async function lompatKeProduk(p){
+    alurScan = false;
+    tutupForm();
+    if(!kategoriList.some(k => k.id === p.kategori)){
+      alert(`Produk "${p.nama}" ada di kategori yang sudah dihapus.`);
+      return;
+    }
+    katAktif = p.kategori;
+    $("pilihKategori").value = katAktif;
+    try{ localStorage.setItem("adminKategori", katAktif); }catch(e){}
+    $("cariProduk").value = "";
+    await tampilProduk();
+    if(!(produkCache[katAktif] || []).some(x => x.id === p.id)){
+      produkCache[katAktif] = produkCache[katAktif] || [];
+      produkCache[katAktif].push(p);
+      renderProduk();
+    }
+    bukaForm(p.id);
+  }
+
+  // Cari nama produk di database online (Open Food Facts dan saudaranya)
+  async function isiDariOnline(kode){
+    const situs = ["openfoodfacts", "openbeautyfacts", "openproductsfacts"];
+    for(const s of situs){
+      try{
+        const ctl = new AbortController();
+        const waktu = setTimeout(()=> ctl.abort(), 7000);
+        const res = await fetch(
+          `https://world.${s}.org/api/v2/product/${encodeURIComponent(kode)}?fields=product_name,brands,quantity,image_front_small_url`,
+          { signal: ctl.signal }
+        );
+        clearTimeout(waktu);
+        if(!res.ok) continue;
+        const data = await res.json();
+        if(data.status === 1 && data.product && data.product.product_name){
+          const p = data.product;
+          let nama = String(p.product_name).trim();
+          const merek = String(p.brands || "").split(",")[0].trim();
+          if(merek && !nama.toLowerCase().includes(merek.toLowerCase())) nama = merek + " " + nama;
+          const ukuran = String(p.quantity || "").trim();
+          if(ukuran && !nama.toLowerCase().includes(ukuran.toLowerCase())) nama += " " + ukuran;
+
+          if(!$("fNama").value.trim()) $("fNama").value = nama;
+          if(p.image_front_small_url && $("fPreview").style.display !== "block"){
+            gambarScan = p.image_front_small_url;
+            $("fPreview").src = gambarScan;
+            $("fPreview").style.display = "block";
+          }
+          toast("Ditemukan: " + nama);
+          setTimeout(()=> $("fHarga").focus(), 50);
+          return true;
+        }
+      }catch(err){
+        console.error(err);
+      }
+    }
+    toast("Data produk tidak ditemukan online. Isi nama manual.");
+    setTimeout(()=> $("fNama").focus(), 50);
+    return false;
+  }
+
+  // Dipanggil setelah barcode terbaca (kamera, alat scanner, atau diketik + Enter)
+  async function prosesKode(kode, dariFormIni){
+    kode = String(kode || "").trim();
+    if(!kode) return;
+    toast("Mencari produk...");
+
+    let ada = null;
+    try{ ada = await cariBarcode(kode); }catch(err){ console.error(err); }
+
+    if(ada && ada.id !== editId){
+      if(dariFormIni){
+        if(confirm(`Barcode ini sudah terdaftar sebagai "${ada.nama}". Buka produk itu untuk diedit?`)){
+          await lompatKeProduk(ada);
+        }else{
+          $("fBarcode").value = "";
+        }
+      }else{
+        toast("Produk sudah terdaftar, dibuka untuk diedit");
+        await lompatKeProduk(ada);
+      }
+      return;
+    }
+
+    if(!dariFormIni) bukaForm();
+    $("fBarcode").value = kode;
+    await isiDariOnline(kode);
+  }
+
+  function dariUtama(kode){ return prosesKode(kode, false); }
+  function dariForm(kode){ return prosesKode(kode, true); }
+
+  async function mulaiScan(callback){
+    if(typeof Html5Qrcode === "undefined"){
+      alert("Pemindai belum termuat. Periksa koneksi internet lalu refresh halaman.");
+      alurScan = false;
+      return;
+    }
+    saatTerbaca = callback;
+    sudahTerbaca = false;
+    $("scanModal").classList.add("open");
+
+    const F = Html5QrcodeSupportedFormats;
+    pemindai = new Html5Qrcode("readerBox", {
+      formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39],
+      verbose: false
+    });
+
+    try{
+      await pemindai.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 260, height: 140 } },
+        async (teks)=>{
+          if(!pemindai || sudahTerbaca) return;
+          sudahTerbaca = true;
+          const cb = saatTerbaca;
+          await hentikanScan();
+          if(cb) await cb(teks);
+        },
+        ()=>{}
+      );
+    }catch(err){
+      console.error(err);
+      await hentikanScan();
+      alurScan = false;
+      alert("Kamera tidak bisa dibuka. Izinkan akses kamera di browser, dan pastikan halaman dibuka lewat alamat https (GitHub Pages) atau localhost.");
+    }
+  }
+
+  async function hentikanScan(){
+    const p = pemindai;
+    pemindai = null;
+    $("scanModal").classList.remove("open");
+    if(p){
+      try{ await p.stop(); }catch(e){}
+      try{ p.clear(); }catch(e){}
+    }
+  }
+
   $("fGambar").addEventListener("change", async (e)=>{
     const file = e.target.files[0];
     const pv = $("fPreview");
@@ -536,6 +729,7 @@
     const harga = parseHarga($("fHarga").value.trim());
     const kategori = $("fKategori").value;
     const file = $("fGambar").files[0];
+    const barcode = $("fBarcode").value.trim();
 
     if(!nama || !harga || harga <= 0 || !kategori){
       alert("Nama, harga, dan kategori wajib diisi.");
@@ -547,22 +741,41 @@
     btn.textContent = "Menyimpan...";
 
     try{
+      if(barcode){
+        const ada = await cariBarcode(barcode);
+        if(ada && ada.id !== editId){
+          alert(`Barcode ini sudah dipakai produk "${ada.nama}".`);
+          return;
+        }
+      }
+
       if(editId){
         const lama = (produkCache[katAktif] || []).find(x => x.id === editId) || {};
-        const gambar = file ? await resizeImage(file) : (lama.gambar || "");
-        await updateDoc(doc(db, "produk", editId), { nama, harga, kategori, gambar });
+        const gambar = file ? await resizeImage(file) : (gambarScan || lama.gambar || "");
+        await updateDoc(doc(db, "produk", editId), { nama, harga, kategori, gambar, barcode });
 
         produkCache[katAktif] = (produkCache[katAktif] || []).filter(x => x.id !== editId);
-        if(produkCache[kategori]) produkCache[kategori].push({ id: editId, nama, harga, kategori, gambar });
+        if(produkCache[kategori]) produkCache[kategori].push({ id: editId, nama, harga, kategori, gambar, barcode });
 
         tutupForm();
         toast("Perubahan disimpan");
       }else{
-        const gambar = file ? await resizeImage(file) : "";
-        const ref = await addDoc(produkRef, { nama, harga, kategori, gambar });
-        if(produkCache[kategori]) produkCache[kategori].push({ id: ref.id, nama, harga, kategori, gambar });
+        const gambar = file ? await resizeImage(file) : (gambarScan || "");
+        const ref = await addDoc(produkRef, { nama, harga, kategori, gambar, barcode });
+        if(produkCache[kategori]) produkCache[kategori].push({ id: ref.id, nama, harga, kategori, gambar, barcode });
+        gambarScan = "";
+
+        // Alur scan: tutup form, langsung buka kamera untuk produk berikutnya
+        if(alurScan){
+          tutupForm();
+          toast("✓ Tersimpan. Scan produk berikutnya");
+          renderProduk();
+          await mulaiScan(dariUtama);
+          return;
+        }
 
         // Kosongkan form, siap untuk produk berikutnya
+        $("fBarcode").value = "";
         $("fNama").value = "";
         $("fHarga").value = "";
         $("fGambar").value = "";
@@ -580,14 +793,34 @@
     }
   }
 
-  $("btnTambah").addEventListener("click", ()=> bukaForm());
-  $("btnTutupModal").addEventListener("click", tutupForm);
-  $("btnBatal").addEventListener("click", tutupForm);
+  $("btnTambah").addEventListener("click", ()=>{ alurScan = false; bukaForm(); });
+
+  // Scan produk dari layar utama: kamera -> form terisi -> isi harga -> simpan -> kamera lagi
+  $("btnScan").addEventListener("click", ()=>{
+    if(!katAktif){ alert("Buat kategori dulu di tab Kategori."); return; }
+    alurScan = true;
+    mulaiScan(dariUtama);
+  });
+  // Scan dari dalam form (untuk mengisi/mengganti barcode)
+  $("btnScanForm").addEventListener("click", ()=> mulaiScan(dariForm));
+  // Alat scanner barcode (USB/Bluetooth) mengetik angka lalu menekan Enter
+  $("fBarcode").addEventListener("keydown", (e)=>{
+    if(e.key === "Enter"){ e.preventDefault(); prosesKode($("fBarcode").value, true); }
+  });
+  $("btnTutupScan").addEventListener("click", ()=>{ alurScan = false; hentikanScan(); });
+  $("btnBatalScan").addEventListener("click", ()=>{ alurScan = false; hentikanScan(); });
+
+  $("btnTutupModal").addEventListener("click", selesaiForm);
+  $("btnBatal").addEventListener("click", selesaiForm);
   $("btnSimpan").addEventListener("click", simpan);
-  $("modal").addEventListener("click", (e)=>{ if(e.target === $("modal")) tutupForm(); });
+  $("modal").addEventListener("click", (e)=>{ if(e.target === $("modal")) selesaiForm(); });
   $("fNama").addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); $("fHarga").focus(); } });
   $("fHarga").addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); simpan(); } });
-  document.addEventListener("keydown", (e)=>{ if(e.key === "Escape") tutupForm(); });
+  document.addEventListener("keydown", (e)=>{
+    if(e.key !== "Escape") return;
+    if($("scanModal").classList.contains("open")){ alurScan = false; hentikanScan(); }
+    else selesaiForm();
+  });
 
   // ---------- LOGIN ----------
   const loginErr = $("loginErr");
